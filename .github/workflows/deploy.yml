@@ -20,7 +20,7 @@ concurrency:
 
 env:
   # Shared Google Photos album link (the photos.app.goo.gl link from "Share").
-  ALBUM_URL: ''
+  ALBUM_URL: 'https://photos.app.goo.gl/22gDz1z1NPBYre2L9'
 
 jobs:
   build:
