@@ -9,8 +9,11 @@ mkdir -p "$OUT"
 UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36"
 
 fetch_ics () {
-  local id="$1" name="$2"
-  local url="https://calendar.google.com/calendar/ical/${id}/public/basic.ics"
+  local src="$1" name="$2" url
+  case "$src" in
+    http*) url="$src" ;;
+    *)     url="https://calendar.google.com/calendar/ical/${src}/public/basic.ics" ;;
+  esac
   if curl -sfL --retry 3 --max-time 60 -A "$UA" "$url" -o "$OUT/$name.tmp" \
      && grep -q "BEGIN:VCALENDAR" "$OUT/$name.tmp"; then
     mv "$OUT/$name.tmp" "$OUT/$name"
@@ -22,7 +25,8 @@ fetch_ics () {
 }
 
 fetch_ics "shashilandshobit%40gmail.com"                                   "cal-family.ics"
-fetch_ics "2hd0kkbi3uknfnofh28vev2ke6sd7cv2%40import.calendar.google.com"  "cal-hcepta.ics"
+# HCEPTA comes straight from the PTA site (webcal:// link, fetched over https)
+fetch_ics "https://hcepta.membershiptoolkit.com/subscription/9e5b53c77947f2058af9304ca0b5fc1e685635ba42d90e420db057c7c08125ce/cal/17749" "cal-hcepta.ics"
 
 # Google Photos shared album: pull the photo links out of the public album page
 if [ -n "${ALBUM_URL:-}" ]; then
