@@ -276,6 +276,37 @@ html, body {
   opacity: 0.9;
 }
 
+.calRight {
+  display: flex;
+  align-items: center;
+  gap: min(1.5vh, 1.2vw);
+}
+
+.calNav {
+  display: flex;
+  gap: min(0.6vh, 0.5vw);
+}
+
+.calNav button {
+  background: rgba(21, 46, 38, 0.9);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: min(1vh, 0.8vw);
+  font: inherit;
+  font-weight: 700;
+  font-size: min(1.9vh, 1.5vw);
+  line-height: 1;
+  padding: min(0.6vh, 0.5vw) min(1.4vh, 1.1vw);
+  cursor: pointer;
+}
+
+.calNav button:hover,
+.calNav button:focus {
+  background: #ffd666;
+  color: #0b0f17;
+  outline: none;
+}
+
 #fc {
   flex: 1;
   min-height: 0;
@@ -426,7 +457,14 @@ html, body {
     <div class="right card calendar">
       <div class="calHeader">
         <div class="calName">Arora Family Calendar</div>
-        <div class="calRange" id="calRange"></div>
+        <div class="calRight">
+          <div class="calRange" id="calRange"></div>
+          <div class="calNav">
+            <button id="calPrev" aria-label="Previous week">&#8249;</button>
+            <button id="calToday">Today</button>
+            <button id="calNext" aria-label="Next week">&#8250;</button>
+          </div>
+        </div>
       </div>
       <div id="fc"></div>
       <div id="fcFallback"></div>
@@ -668,7 +706,7 @@ function initCalendar() {
   calendar = new FullCalendar.Calendar(document.getElementById('fc'), {
     initialView: 'twoWeeks',
     views: {
-      twoWeeks: { type: 'dayGrid', duration: { weeks: 2 } }
+      twoWeeks: { type: 'dayGrid', duration: { weeks: 2 }, dateIncrement: { weeks: 1 } }
     },
     firstDay: 0,
     height: '100%',
@@ -690,6 +728,17 @@ function initCalendar() {
   calendar.render();
   reloadCalendarSources();
   setInterval(reloadCalendarSources, 15 * 60 * 1000);
+
+  // Back / forward one week at a time; snap back to the current weeks after 3 idle minutes
+  let snapBack = null;
+  const nav = (fn) => {
+    fn();
+    clearTimeout(snapBack);
+    snapBack = setTimeout(() => calendar.today(), 3 * 60 * 1000);
+  };
+  calPrev.addEventListener('click', () => nav(() => calendar.prev()));
+  calNext.addEventListener('click', () => nav(() => calendar.next()));
+  calToday.addEventListener('click', () => nav(() => calendar.today()));
 }
 
 initCalendar();
