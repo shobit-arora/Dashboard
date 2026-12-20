@@ -23,7 +23,6 @@ fetch_ics () {
 
 fetch_ics "shashilandshobit%40gmail.com"                                   "cal-family.ics"
 fetch_ics "2hd0kkbi3uknfnofh28vev2ke6sd7cv2%40import.calendar.google.com"  "cal-hcepta.ics"
-fetch_ics "887370jab7s1prvnqdjm92db4blrsqc1%40import.calendar.google.com"  "cal-soccer.ics"
 
 # Google Photos shared album: pull the photo links out of the public album page
 if [ -n "${ALBUM_URL:-}" ]; then
